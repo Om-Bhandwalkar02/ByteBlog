@@ -1,0 +1,294 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}ByteBlog{% endblock %}</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          container: { center: true, padding: '1rem' },
+          colors: {
+            brand: { 50:'#ecfeff',100:'#cffafe',200:'#a5f3fc',300:'#67e8f9',400:'#22d3ee',500:'#06b6d4',600:'#0891b2',700:'#0e7490',800:'#155e75',900:'#164e63' },
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.10)',
+          },
+          keyframes: {
+            glow: { '0%,100%': { filter:'drop-shadow(0 0 0 rgba(6,182,212,.0))' }, '50%': { filter:'drop-shadow(0 0 10px rgba(6,182,212,.35))' } },
+            slideDown: { '0%': { opacity:0, transform:'translateY(-8px)' }, '100%': { opacity:1, transform:'translateY(0)' } },
+            barFlow: { '0%': { backgroundPosition: '0% 50%' }, '100%': { backgroundPosition: '200% 50%' } },
+          },
+          animation: {
+            glow: 'glow 2.2s ease-in-out infinite',
+            slideDown: 'slideDown .25s ease forwards',
+            barFlow: 'barFlow 6s linear infinite',
+          }
+        },
+      },
+    };
+  </script>
+
+  <!-- Minimal CSS for navbar polish / reveal / skeleton -->
+  <style>
+    /* Nav link underline */
+    .nav-link{ position:relative }
+    .nav-link::after{
+      content:''; position:absolute; left:0; bottom:-6px; height:2px; width:0;
+      background: linear-gradient(90deg,#06b6d4, #22d3ee, #06b6d4); transition: width .25s ease;
+      background-size: 200% 100%;
+      animation: barFlow 6s linear infinite;
+    }
+    .nav-link:hover::after,.nav-link.active::after{ width:100% }
+
+    /* Reveal-on-scroll */
+    .reveal{ opacity:0; transform: translateY(10px); transition:opacity .45s ease, transform .45s ease }
+    .reveal.show{ opacity:1; transform: translateY(0) }
+
+    /* Skeleton shimmer util (if used) */
+    .skeleton{ position:relative; overflow:hidden; background:#f3f4f6 }
+    .skeleton::after{
+      content:''; position:absolute; inset:0; transform:translateX(-100%);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer{ to{ transform: translateX(100%) } }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gray-50 text-gray-900">
+
+  <!-- Thin animated accent bar -->
+  <div class="h-0.5 w-full"
+       style="background:linear-gradient(90deg,#06b6d4,#22d3ee,#06b6d4); background-size:200% 100%;"
+       class="animate-barFlow"></div>
+
+  <!-- Navbar (shrinks on scroll) -->
+  <header id="siteHeader"
+          class="bg-white/90 backdrop-blur border-b border-gray-200 sticky top-0 z-40 shadow-sm transition-all duration-300">
+    <nav class="container max-w-6xl flex items-center justify-between py-4 md:py-5">
+
+      <!-- Left: Logo (subtle pulse) -->
+      <a href="{% url 'home' %}" class="group inline-flex items-center gap-2">
+        <span class="text-2xl font-extrabold tracking-tight text-brand-600 group-hover:animate-glow">
+          Byte<span class="text-gray-900">Blog</span>
+        </span>
+      </a>
+
+      <!-- Center: Nav Links -->
+      <div class="hidden md:flex items-center gap-7 text-[0.95rem] text-gray-700">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active text-gray-900 font-medium{% endif %}">Home</a>
+        <a href="{% url 'explore' %}" class="nav-link">Explore</a>
+        <a href="{% url 'about' %}" class="nav-link">About</a>
+      </div>
+
+      <!-- Right: Auth (Logout via POST) -->
+      <div class="hidden md:flex items-center gap-3">
+        {% if request.user.is_authenticated %}
+          <span class="text-sm text-gray-700">Hi, <b>{{ request.user.username }}</b></span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="text-sm bg-gray-900 text-white px-3 py-1.5 rounded-lg hover:bg-gray-800 transition shadow-card">
+              Logout
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="text-sm text-gray-700 hover:text-brand-700 transition">Login</a>
+          <a href="{% url 'signup' %}" class="text-sm bg-brand-600 text-white px-3 py-1.5 rounded-lg hover:bg-brand-700 transition shadow-card">
+            Sign up
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="menuBtn"
+              class="md:hidden inline-flex items-center justify-center rounded-lg p-2 border border-gray-200"
+              aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile Dropdown (animated) -->
+    <div id="mobileMenu" class="md:hidden hidden border-t border-gray-200 bg-white animate-slideDown">
+      <div class="container max-w-6xl py-3 flex flex-col gap-2 text-sm text-gray-700">
+        <a href="{% url 'home' %}" class="py-1">Home</a>
+        <a href="{% url 'explore' %}" class="py-1">Explore</a>
+        <a href="{% url 'about' %}" class="py-1">About</a>
+        <div class="border-t my-2"></div>
+        {% if request.user.is_authenticated %}
+          <span class="py-1">Hi, {{ request.user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-left py-1">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="py-1">Login</a>
+          <a href="{% url 'signup' %}" class="py-1">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Django Messages -->
+  <div class="container max-w-4xl mt-4 space-y-2">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="toast rounded-lg px-4 py-3 text-sm flex items-start gap-2 border
+            {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-200
+            {% elif message.tags == 'error' %} bg-red-50 text-red-800 border-red-200
+            {% elif message.tags == 'warning' %} bg-amber-50 text-amber-800 border-amber-200
+            {% else %} bg-gray-50 text-gray-800 border-gray-200 {% endif %}">
+          <span class="mt-0.5">
+            {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}⚠️{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          </span>
+          <span class="flex-1">{{ message }}</span>
+          <button class="ml-2 text-gray-500 hover:text-gray-700" onclick="this.parentElement.remove()">✕</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Hidden CSRF token for AJAX -->
+  <form style="display:none;">{% csrf_token %}</form>
+
+  <!-- Main -->
+  <main class="container max-w-6xl py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-gray-200 bg-white">
+    <div class="container max-w-6xl py-6 text-sm text-gray-600 flex flex-col md:flex-row items-center justify-between gap-2">
+      <p>© 2025 <b>ByteBlog</b> — A Tech Blogging Platform</p>
+      <div class="flex items-center gap-4">
+        <button class="text-gray-500 hover:text-brand-700 transition" onclick="copyPageLink()" title="Copy site link">🔗 Copy Link</button>
+        <a class="text-gray-500 hover:text-brand-700 transition" target="_blank" rel="noreferrer"
+           href="https://twitter.com/intent/tweet?text=Check%20out%20ByteBlog&url={{ request.build_absolute_uri|urlencode }}">𝕏 Share</a>
+        <a class="text-gray-500 hover:text-brand-700 transition" target="_blank" rel="noreferrer"
+           href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}">in Share</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS: Navbar shrink on scroll -->
+  <script>
+    (function(){
+      const header = document.getElementById('siteHeader');
+      let lastY = window.scrollY;
+      function onScroll(){
+        const y = window.scrollY;
+        // shrink padding & add stronger shadow when scrolling down
+        if (y > 10) {
+          header.classList.add('shadow','!bg-white/95');
+          header.querySelector('nav').classList.add('py-3');
+        } else {
+          header.classList.remove('shadow','!bg-white/95');
+          header.querySelector('nav').classList.remove('py-3');
+        }
+        lastY = y;
+      }
+      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+
+  <!-- JS: Toggle Mobile Menu -->
+  <script>
+    document.getElementById('menuBtn')?.addEventListener('click', () => {
+      const m = document.getElementById('mobileMenu');
+      if (m) m.classList.toggle('hidden');
+    });
+  </script>
+
+  <!-- JS: Auto-dismiss toasts -->
+  <script>
+    setTimeout(() => {
+      document.querySelectorAll('.toast').forEach(t => t.remove());
+    }, 3500);
+  </script>
+
+  <!-- JS: Reveal on scroll -->
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+
+  <!-- JS: Time-ago utility -->
+  <script>
+    function timeAgo(dateStr){
+      const d = new Date(dateStr);
+      const s = Math.max(1, Math.floor((Date.now()-d.getTime())/1000));
+      const u = [[60,'sec'],[60,'min'],[24,'hour'],[7,'day'],[4.345,'week'],[12,'month'],[Number.POSITIVE_INFINITY,'year']];
+      let t=s, i=0; for(; i<u.length && t>=u[i][0]; i++) t/=u[i][0];
+      t = Math.floor(t); const label = u[Math.min(i,u.length-1)][1] + (t>1?'s':'');
+      return `${t} ${label} ago`;
+    }
+    function refreshTimeAgo(){
+      document.querySelectorAll('[data-timeago]').forEach(el=>{
+        const dt = el.getAttribute('datetime') || el.dataset.time;
+        if (dt) el.textContent = timeAgo(dt);
+      });
+    }
+    refreshTimeAgo(); setInterval(refreshTimeAgo, 60000);
+  </script>
+
+  <!-- JS: Copy link toast -->
+  <script>
+    async function copyPageLink(){
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const msg = document.createElement('div');
+        msg.className = "toast fixed bottom-6 left-1/2 -translate-x-1/2 rounded-lg px-4 py-2 bg-emerald-600 text-white shadow-card";
+        msg.textContent = "Link copied!";
+        document.body.appendChild(msg);
+        setTimeout(()=>msg.remove(), 1500);
+      } catch { alert("Copy failed"); }
+    }
+  </script>
+
+  <!-- JS: AJAX Like Toggle -->
+  <script>
+    document.addEventListener("click", async (e) => {
+      if (e.target && e.target.id === "likeBtn") {
+        e.preventDefault();
+        const btn = e.target;
+        const postId = btn.dataset.postId;
+
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        if (!csrf) return alert("CSRF token missing");
+
+        try {
+          const res = await fetch("{% url 'toggle_like' %}", {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": csrf,
+              "X-Requested-With": "XMLHttpRequest",
+            },
+            body: new URLSearchParams({ post_id: postId })
+          });
+
+          if (!res.ok) return alert("Error toggling like.");
+
+          const data = await res.json();
+          btn.innerHTML = data.liked ? `❤️ Liked (${data.count})` : `🤍 Like (${data.count})`;
+          btn.style.transform = 'scale(0.96)';
+          setTimeout(()=>btn.style.transform = 'scale(1)', 120);
+        } catch (err) {
+          console.error(err);
+          alert("Network error.");
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

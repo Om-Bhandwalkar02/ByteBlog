@@ -1,0 +1,18 @@
+{% extends "blog/base.html" %}
+{% block title %}Delete Comment · ByteBlog{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+  <h1 class="text-2xl font-semibold mb-2">Delete Comment</h1>
+  <p class="text-gray-700">Are you sure you want to delete your comment?</p>
+  <div class="rounded-lg border border-gray-200 bg-white p-3 mt-3">
+    <p class="text-gray-800 whitespace-pre-line">{{ comment.body }}</p>
+  </div>
+
+  <form method="post" class="mt-6 flex items-center gap-3">
+    {% csrf_token %}
+    <button class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-4 py-2 text-sm">Yes, delete</button>
+    <a href="{{ comment.post.get_absolute_url }}#comments" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 text-sm">Cancel</a>
+  </form>
+</div>
+{% endblock %}

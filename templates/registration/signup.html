@@ -1,0 +1,108 @@
+{% extends "blog/base.html" %}
+{% block title %}Create Account · ByteBlog{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+  <!-- Card -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-card p-6 md:p-7 reveal">
+    <!-- Header -->
+    <div class="text-center">
+      <a href="{% url 'home' %}" class="inline-flex items-center justify-center text-2xl font-bold tracking-tight text-brand-600">
+        Byte<span class="text-gray-900">Blog</span>
+      </a>
+      <h1 class="mt-2 text-2xl font-semibold">Create your account</h1>
+      <p class="mt-1 text-sm text-gray-600">It takes less than a minute</p>
+    </div>
+
+    <!-- Non-field errors -->
+    {% if form.non_field_errors %}
+      <div class="mt-4 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm px-3 py-2">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <!-- Form -->
+    <form method="post" class="mt-5 space-y-4" novalidate>
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div>
+        <label for="{{ form.username.id_for_label }}" class="block text-sm mb-1">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.username.errors|striptags }}</p>
+        {% else %}
+          <p class="text-xs text-gray-500 mt-1">Use 4–20 chars (letters, numbers, underscores).</p>
+        {% endif %}
+      </div>
+
+      <!-- Email (optional) -->
+      <div>
+        <label for="{{ form.email.id_for_label }}" class="block text-sm mb-1">Email (optional)</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.email.errors|striptags }}</p>
+        {% else %}
+          <p class="text-xs text-gray-500 mt-1">Used only for account recovery (optional for this project).</p>
+        {% endif %}
+      </div>
+
+      <!-- Password1 -->
+      <div>
+        <label for="{{ form.password1.id_for_label }}" class="block text-sm mb-1">Password</label>
+        <div class="relative">
+          {{ form.password1 }}
+          <button type="button" id="togglePwd1" class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-gray-700" aria-label="Show password">👁️</button>
+        </div>
+        {% if form.password1.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.password1.errors|striptags }}</p>
+        {% else %}
+          <p class="text-xs text-gray-500 mt-1">8+ characters recommended.</p>
+        {% endif %}
+      </div>
+
+      <!-- Password2 -->
+      <div>
+        <label for "{{ form.password2.id_for_label }}" class="block text-sm mb-1">Confirm password</label>
+        <div class="relative">
+          {{ form.password2 }}
+          <button type="button" id="togglePwd2" class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-gray-700" aria-label="Show password">👁️</button>
+        </div>
+        {% if form.password2.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.password2.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Submit -->
+      <button class="w-full bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-4 py-2.5 text-sm transition">
+        Create account
+      </button>
+    </form>
+
+    <!-- Footer links -->
+    <div class="mt-5 text-center text-sm text-gray-600">
+      <span>Already have an account?</span>
+      <a href="{% url 'login' %}" class="text-brand-700 font-medium hover:underline">Log in</a>
+    </div>
+  </div>
+</div>
+
+<!-- Small JS: show/hide passwords -->
+<script>
+  (function(){
+    function toggle(btnId, inputId){
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      if (!btn || !input) return;
+      btn.addEventListener('click', ()=>{
+        const t = input.getAttribute('type') === 'password' ? 'text' : 'password';
+        input.setAttribute('type', t);
+        btn.textContent = t === 'password' ? '👁️' : '🙈';
+      });
+    }
+    // The SignUpForm widgets already have IDs from Django; use their generated IDs
+    toggle('togglePwd1', '{{ form.password1.id_for_label }}');
+    toggle('togglePwd2', '{{ form.password2.id_for_label }}');
+  })();
+</script>
+{% endblock %}

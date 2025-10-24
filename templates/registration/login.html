@@ -1,0 +1,98 @@
+{% extends "blog/base.html" %}
+{% block title %}Login · ByteBlog{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+  <!-- Card -->
+  <div class="bg-white border border-gray-200 rounded-2xl shadow-card p-6 md:p-7 reveal">
+    <!-- Header -->
+    <div class="text-center">
+      <a href="{% url 'home' %}" class="inline-flex items-center justify-center text-2xl font-bold tracking-tight text-brand-600">
+        Byte<span class="text-gray-900">Blog</span>
+      </a>
+      <h1 class="mt-2 text-2xl font-semibold">Welcome back</h1>
+      <p class="mt-1 text-sm text-gray-600">Log in to continue</p>
+    </div>
+
+    <!-- Errors (non-field) -->
+    {% if form.non_field_errors %}
+      <div class="mt-4 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm px-3 py-2">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <!-- Form -->
+    <form method="post" class="mt-5 space-y-4" novalidate>
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div>
+        <label for="id_username" class="block text-sm mb-1">Username</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          value="{{ form.username.value|default:'' }}"
+          required
+          autofocus
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          placeholder="e.g. johndoe"
+        />
+        {% if form.username.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.username.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="id_password" class="block text-sm mb-1">Password</label>
+        <div class="relative">
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            required
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            placeholder="••••••••"
+          />
+          <button type="button" id="togglePwd" class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-gray-700" aria-label="Show password">
+            👁️
+          </button>
+        </div>
+        {% if form.password.errors %}
+          <p class="text-xs text-red-600 mt-1">{{ form.password.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Next support (if redirected) -->
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <!-- Submit -->
+      <button class="w-full bg-gray-900 hover:bg-gray-800 text-white rounded-lg px-4 py-2.5 text-sm transition">
+        Log in
+      </button>
+    </form>
+
+    <!-- Footer links -->
+    <div class="mt-5 text-center text-sm text-gray-600">
+      <span>New here?</span>
+      <a href="{% url 'signup' %}" class="text-brand-700 font-medium hover:underline">Create an account</a>
+    </div>
+  </div>
+</div>
+
+<!-- Small JS: show/hide password -->
+<script>
+  (function(){
+    const btn = document.getElementById('togglePwd');
+    const input = document.getElementById('id_password');
+    btn?.addEventListener('click', ()=>{
+      const t = input.getAttribute('type') === 'password' ? 'text' : 'password';
+      input.setAttribute('type', t);
+      btn.textContent = t === 'password' ? '👁️' : '🙈';
+    });
+  })();
+</script>
+{% endblock %}

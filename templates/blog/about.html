@@ -1,0 +1,47 @@
+{% extends "blog/base.html" %}
+{% block title %}About · ByteBlog{% endblock %}
+
+{% block content %}
+
+  <!-- Simple hero: minimal copy, subtle gradient, no internal details -->
+  <section class="relative mb-10 rounded-3xl border border-gray-200 bg-white overflow-hidden shadow-card reveal">
+    <div class="pointer-events-none absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-20"
+         style="background: radial-gradient(closest-side, #06b6d4, transparent 70%);"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-10 w-80 h-80 rounded-full blur-3xl opacity-15"
+         style="background: radial-gradient(closest-side, #22d3ee, transparent 70%);"></div>
+
+    <div class="relative z-10 p-8 md:p-12">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+        About <span class="text-brand-700">ByteBlog</span>
+      </h1>
+      <p class="mt-3 max-w-2xl text-gray-600">
+        ByteBlog is a clean, student-friendly space to read and share technology posts. It focuses on clarity,
+        good typography, and a calm reading experience—nothing more, nothing less.
+      </p>
+      <div class="mt-5 flex items-center gap-3">
+        <a href="{% url 'home' %}" class="rounded-lg bg-brand-600 text-white px-4 py-2 text-sm hover:bg-brand-700 transition">Browse Posts</a>
+        <a href="{% url 'explore' %}" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 transition">Explore</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guiding principles: tasteful, non-technical, no disclosures -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="reveal rounded-2xl border border-gray-200 bg-white p-6 shadow-card hover:shadow-md transition">
+      <div class="text-2xl">🧭</div>
+      <h3 class="mt-2 text-lg font-semibold">Clarity</h3>
+      <p class="mt-1 text-sm text-gray-600">Simple layouts and readable content for distraction-free learning.</p>
+    </div>
+    <div class="reveal rounded-2xl border border-gray-200 bg-white p-6 shadow-card hover:shadow-md transition">
+      <div class="text-2xl">🤝</div>
+      <h3 class="mt-2 text-lg font-semibold">Respect</h3>
+      <p class="mt-1 text-sm text-gray-600">Be kind, cite sources, and keep discussions constructive.</p>
+    </div>
+    <div class="reveal rounded-2xl border border-gray-200 bg-white p-6 shadow-card hover:shadow-md transition">
+      <div class="text-2xl">✨</div>
+      <h3 class="mt-2 text-lg font-semibold">Quality</h3>
+      <p class="mt-1 text-sm text-gray-600">Short, helpful posts that make complex topics easier to grasp.</p>
+    </div>
+  </section>
+
+{% endblock %}

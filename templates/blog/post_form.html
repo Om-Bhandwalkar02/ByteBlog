@@ -1,0 +1,127 @@
+{% extends "blog/base.html" %}
+{% block title %}{% if mode == "edit" %}Edit Post{% else %}New Post{% endif %} · ByteBlog{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white rounded-2xl border border-gray-200 p-6 shadow-card reveal">
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-semibold">
+      {% if mode == "edit" %}Edit Post{% else %}Create a New Post{% endif %}
+    </h1>
+    <a href="{% url 'home' %}" class="text-sm text-gray-600 hover:text-brand-700">← Back</a>
+  </div>
+
+  <form id="postForm" method="post" class="space-y-5">
+    {% csrf_token %}
+
+    <!-- Title -->
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.title.id_for_label }}">Title</label>
+      {{ form.title }}
+      <p class="text-xs text-gray-500 mt-1">Be clear and specific. Good titles boost clicks.</p>
+      {% if form.title.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ form.title.errors|striptags }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Category -->
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.category.id_for_label }}">Category</label>
+      {{ form.category }}
+      {% if form.category.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ form.category.errors|striptags }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Cover URL + live preview -->
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.cover_url.id_for_label }}">Cover image URL (optional)</label>
+      {{ form.cover_url }}
+      <p class="text-xs text-gray-500 mt-1">Paste an online image link (Unsplash, blog image, etc.).</p>
+      {% if form.cover_url.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ form.cover_url.errors|striptags }}</p>
+      {% endif %}
+
+      <div id="coverPreviewWrap" class="mt-3 hidden">
+        <div class="text-xs text-gray-500 mb-1">Preview:</div>
+        <div class="overflow-hidden rounded-xl border border-gray-200">
+          <img id="coverPreview" src="" alt="Cover preview" class="w-full max-h-64 object-cover">
+        </div>
+      </div>
+    </div>
+
+    <!-- Excerpt with counter -->
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.excerpt.id_for_label }}">Excerpt (optional)</label>
+      {{ form.excerpt }}
+      <div class="mt-1 flex items-center justify-between">
+        <p class="text-xs text-gray-500">Short summary shown on the card.</p>
+        <span class="text-xs text-gray-500"><span id="excerptCount">0</span>/200</span>
+      </div>
+      {% if form.excerpt.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ form.excerpt.errors|striptags }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Content -->
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.content.id_for_label }}">Content</label>
+      {{ form.content }}
+      <p class="text-xs text-gray-500 mt-1">Tip: Use blank lines between paragraphs. Press <kbd>Ctrl/Cmd + Enter</kbd> to submit.</p>
+      {% if form.content.errors %}
+        <p class="text-xs text-red-600 mt-1">{{ form.content.errors|striptags }}</p>
+      {% endif %}
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button class="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-4 py-2 transition">
+        {% if mode == "edit" %}Save Changes{% else %}Publish{% endif %}
+      </button>
+      <a href="{% if mode == 'edit' %}{{ post.get_absolute_url }}{% else %}{% url 'home' %}{% endif %}"
+         class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Page JS (inline, tiny) -->
+<script>
+  (function(){
+    const urlInput = document.getElementById("{{ form.cover_url.id_for_label }}");
+    const wrap = document.getElementById("coverPreviewWrap");
+    const img = document.getElementById("coverPreview");
+    const excerptInput = document.getElementById("{{ form.excerpt.id_for_label }}");
+    const countEl = document.getElementById("excerptCount");
+    const form = document.getElementById("postForm");
+    const contentArea = document.getElementById("{{ form.content.id_for_label }}");
+
+    // Live cover preview
+    function updatePreview(){
+      const v = (urlInput?.value || "").trim();
+      if (v && /^https?:\/\//i.test(v)) {
+        img.src = v;
+        wrap.classList.remove("hidden");
+      } else {
+        wrap.classList.add("hidden");
+        img.removeAttribute("src");
+      }
+    }
+    urlInput?.addEventListener("input", updatePreview);
+    updatePreview();
+
+    // Excerpt counter (max 200 by model)
+    function updateCount(){
+      const v = (excerptInput?.value || "");
+      countEl.textContent = v.length;
+    }
+    excerptInput?.addEventListener("input", updateCount);
+    updateCount();
+
+    // Ctrl/Cmd + Enter to submit
+    function submitOnShortcut(e){
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") form?.submit();
+    }
+    contentArea?.addEventListener("keydown", submitOnShortcut);
+  })();
+</script>
+{% endblock %}

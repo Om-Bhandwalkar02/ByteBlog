@@ -1,0 +1,20 @@
+{% extends "blog/base.html" %}
+{% block title %}Edit Comment · ByteBlog{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+  <h1 class="text-2xl font-semibold mb-4">Edit Comment</h1>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {{ form.body }}
+    {% if form.body.errors %}
+      <p class="text-xs text-red-600 mt-1">{{ form.body.errors|striptags }}</p>
+    {% endif %}
+    <div class="flex items-center gap-3">
+      <button class="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-4 py-2 text-sm">Save</button>
+      <a href="{{ comment.post.get_absolute_url }}#comments" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 text-sm">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
